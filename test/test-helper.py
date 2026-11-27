@@ -42,6 +42,7 @@ PRINT_PARAMS = f'{WMS}&REQUEST=GetPrint&TEMPLATE=test&CRS=EPSG:4326&LAYERS=poly,
 
 COLOR_TOLERANCE = 40
 START_TIMEOUT = 60
+KEEP_CONTAINERS = False
 
 # see proxy.py, the password checks url-unquoting of the proxy credentials
 PROXY_PORT = 3128
@@ -99,7 +100,7 @@ class Tester:
                 print(f'--- {name} log (last 40 lines) ---')
                 subprocess.run(['docker', 'logs', '--tail', '40', name], check=False)
 
-        if self.args.keep:
+        if KEEP_CONTAINERS:
             for name, url in self.containers:
                 print(f'container {name} is running {url}')
             return
@@ -327,7 +328,6 @@ def main():
     p.add_argument('version', help='QGIS version like 3.44.15')
     p.add_argument('-arm', action='store_true', help='test the arm64 image (default amd64)')
     p.add_argument('-debug', action='store_true', help='test the debug image')
-    p.add_argument('-keep', action='store_true', help='keep the container running after the test')
     sys.exit(Tester(p.parse_args()).main())
 
 

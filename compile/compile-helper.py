@@ -22,7 +22,7 @@ import tempfile
 
 
 def print_vars(vars_path, path, cmake_opts):
-    rx = r'//\s*(.+)\n(\S+?):(\S+)\s*=\s*(\S+)'
+    rx = r'//[ \t]*(.*)\n([^\s:]+):(\w+)=(.*)'
     """
     Look for lines like
         // Determines whether QGIS server should be built

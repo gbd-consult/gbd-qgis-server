@@ -42,7 +42,7 @@ or
 /opt/gbd/gbd-qgis-server/make.sh compile 3.44.15 -debug
 ```
 
-This creates the QGIS binary package `compiled-qgis-server-{version}-{arch}-{release|debug}` in the output directory
+This creates the QGIS binary package `compiled-qgis-server-{version}-{arch}[-debug]` in the output directory
 `/opt/gbd/gbd-qgis-server-build/out`. From there it will be picked up by the Docker builder.
 
 At the end of the compilation, `dpkg-shlibdeps` is run on the compiled binaries. The list of Ubuntu packages they
@@ -73,7 +73,8 @@ When upgrading to a new QGIS version, run
 ```
 
 This configures QGIS with default settings, updates `compile/cmake-vars-{major}.json` (keeping the `"set"` overrides) and
-prints added, removed and changed variables. Review the diff before compiling.
+prints added, removed and changed variables. Review the diff before compiling. For QGIS 4, PDF4Qt is enabled during this
+run (`VARS_CMAKE_OPTS` in `make.sh`), so that the variables it depends on are listed as well.
 
 ## Building the Docker Image
 
@@ -97,11 +98,11 @@ or
 gbdconsult/gbd-qgis-server-amd64-debug:3.44.15
 ```
 
-Options:
+To also tag the image with the major version, e.g. `gbdconsult/gbd-qgis-server-amd64:3.44`, run
 
-| Option      | Description                                            |
-|-------------|--------------------------------------------------------|
-| `-latest`   | also tag the image with the major version, e.g. `3.44` |
+```
+/opt/gbd/gbd-qgis-server/make.sh latest 3.44.15 [-arm] [-debug]
+```
 
 The image is based on Ubuntu 24.04 for QGIS 3.x and Ubuntu 26.04 for QGIS 4.x. It installs the packages from
 `docker/apt-{major}.lst` and from `shlibdeps.lst` of the compiled package. `docker/apt-{major}.lst` lists Apache, Python
@@ -113,7 +114,7 @@ SVG symbols from the ALKIS plugin (`docker/alkisplugin`) are installed in `/usr/
 ## Testing the Image
 
 ```
-/opt/gbd/gbd-qgis-server/make.sh test 3.44.15 [-arm] [-debug] [-keep]
+/opt/gbd/gbd-qgis-server/make.sh test 3.44.15 [-arm] [-debug]
 ```
 
 This creates a test project in `/opt/gbd/gbd-qgis-server-build/test`, starts a container and runs WMS GetCapabilities,
@@ -124,18 +125,14 @@ A second container is then started with `HTTP_PROXY` pointing to a test proxy (`
 separate Docker network. It checks that a remote raster (`/vsicurl/`, read by GDAL) and a remote SVG picture in a print
 layout (read by the QGIS network manager) are loaded through the proxy.
 
-The check `proxy: QGIS svg picture, first request` is expected to fail, and for QGIS 4, also
-`WMS GetPrint png html frame`, see known issues below.
+The check `proxy: QGIS svg picture, first request` is expected to fail, see known issues below.
 
-`-debug` tests the debug image, `-keep` leaves the test container running.
+`-debug` tests the debug image. To leave the test containers running, set `KEEP_CONTAINERS = True` in `test/test-helper.py`.
 
 ### Known issues
 
 Remote images (`http://...`, `https://...` paths) in print layouts do not work: QGIS renders a placeholder instead of
 the image, and the QGIS process may crash. Use local paths.
-
-QGIS 4: HTML frames in print layouts are rendered empty. QGIS 4 is built with Qt 6 without WebKit, and the layout HTML
-frame (`QgsLayoutItemHtml`) still renders only through WebKit (checked in 4.2.3). HTML labels work.
 
 QGIS 4: the server ignores `QGIS3.ini`. Worker threads (e.g. remote resources in print layouts) read
 `/qgis/profiles/default/QGIS/QGIS4.ini` with the QGIS 4 key names (`[proxy] proxy-enabled, proxy-host, ...`). The main

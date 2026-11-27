@@ -1,6 +1,6 @@
-# Based on https://github.com/qgis/QGIS/blob/final-4_2_3/.docker/qgis3-ubuntu-qt6-build-deps.dockerfile
+# Based on https://github.com/qgis/QGIS/blob/final-4_4_0/.docker/qgis3-ubuntu-qt6-build-deps.dockerfile
 # Removed node, oracle, mssql, hana, g++-x86-64-linux-gnu, empty RUN
-# Added lld
+# Added lld, PDF4Qt deps (from debian/control.in)
 
 ARG DISTRO_VERSION=26.04
 
@@ -107,7 +107,8 @@ RUN  apt-get update \
     xfonts-base \
     xfonts-scalable \
     xvfb \
-    ocl-icd-libopencl1
+    ocl-icd-libopencl1 \
+    wayland-protocols
 
 RUN  pip3 install --break-system-packages \
     future \
@@ -237,6 +238,7 @@ RUN  apt-get update \
     qt6-webengine-dev \
     qt6-pdf-dev \
     qt6-serialport-dev \
+    qt6-wayland-dev \
     opencl-headers \
     ocl-icd-opencl-dev \
   && apt-get clean
@@ -248,8 +250,20 @@ ENV PATH="/usr/local/bin:${PATH}"
 
 # environment variables shall be located in .docker/docker-variables.env
 
-# added: lld linker
+# added: lld linker, PDF4Qt deps (from debian/control.in)
 RUN  apt-get update \
   && DEBIAN_FRONTEND=noninteractive apt-get install -y \
     lld \
+    libfontconfig-dev \
+    libfreetype-dev \
+    libjpeg-turbo8-dev \
+    liblcms2-dev \
+    libopenjp2-7-dev \
+    libopenjp2-tools \
+    libopenjpip-dec-server \
+    libopenjpip7 \
+    libpng-dev \
+    libssl-dev \
+    libtbb-dev \
+    zlib1g-dev \
   && apt-get clean

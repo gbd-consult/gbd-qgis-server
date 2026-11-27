@@ -11,8 +11,16 @@
         "desc": "Enable (experimental) Qt6 support",
         "default": "FALSE"
     },
+    "CMAKE_ENABLE": {
+        "desc": "Enable automatic path configuration",
+        "default": "ON"
+    },
     "CREATE_ZIP": {
         "desc": "Create a ZIP package",
+        "default": "FALSE"
+    },
+    "DISABLE_DEPRECATED": {
+        "desc": "If set to true, it will disable deprecated functionality to prepare for the next generation of QGIS",
         "default": "FALSE"
     },
     "ENABLE_COVERAGE": {
@@ -85,13 +93,17 @@
         "desc": "If set to TRUE install all required system libs in the output package",
         "default": "TRUE"
     },
+    "SERVER_SKIP_ECW": {
+        "desc": "Determines whether QGIS server should disable ECW (ECW in server apps requires a special license)",
+        "default": "FALSE"
+    },
     "SIP_GLOBAL_INSTALL": {
         "desc": "Install sip source files to system sip directory? (might need root)",
         "default": "FALSE"
     },
     "USE_CCACHE": {
         "desc": "Use ccache",
-        "default": "TRUE",
+        "default": "ON",
         "set": "FALSE"
     },
     "USE_OPENCL": {

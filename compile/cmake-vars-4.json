@@ -3,12 +3,124 @@
         "desc": "Forces a aggressive safe mode where issues like unsafe thread access will resort in fatal exceptions",
         "default": "FALSE"
     },
+    "ASMJIT_EMBED": {
+        "desc": "Embed 'asmjit' as an interface library (no static/shared library)",
+        "default": "TRUE"
+    },
+    "ASMJIT_NO_AARCH64": {
+        "desc": "Disable AArch64 backend",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_ABI_NAMESPACE": {
+        "desc": "Disable the use of inline ABI namespace {asmjit::v...}",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_BUILDER": {
+        "desc": "Disable AsmJit's Builder emitter (build feature)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_COMPILER": {
+        "desc": "Disable AsmJit's Compiler emitter (build feature)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_CUSTOM_FLAGS": {
+        "desc": "Disable extra compilation flags added by AsmJit to its targets",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_FOREIGN": {
+        "desc": "Disable all foreign backends (enables only a backend that matches the target)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_INTROSPECTION": {
+        "desc": "Disable instruction validation and introspection API (build feature)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_JIT": {
+        "desc": "Disable VirtMem, JitAllocator, and JitRuntime at build time",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_LOGGING": {
+        "desc": "Disable logging features (build feature)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_NATVIS": {
+        "desc": "Disable natvis support (embedding asmjit.natvis in PDB)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_SHM_OPEN": {
+        "desc": "Disable the use of shm_open() (some platforms have better options)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_TEXT": {
+        "desc": "Disable textual representation of instructions, enums, cpu features, ...",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_UJIT": {
+        "desc": "Disable AsmJit's UniCompiler backend (build feature)",
+        "default": "OFF"
+    },
+    "ASMJIT_NO_X86": {
+        "desc": "Disable X86/X64 backend",
+        "default": "OFF"
+    },
+    "ASMJIT_STATIC": {
+        "desc": "Build 'asmjit' as a static library (implied by ASMJIT_EMBED)",
+        "default": "ON"
+    },
+    "ASMJIT_TEST": {
+        "desc": "Build 'asmjit' tests and benchmarks (development)",
+        "default": "OFF"
+    },
     "BINDINGS_GLOBAL_INSTALL": {
         "desc": "Install bindings to global Python directory? (might need root)",
         "default": "FALSE"
     },
+    "BLEND2D_DEMOS": {
+        "desc": "Build 'blend2d' interactive demos that use Qt library (development)",
+        "default": "OFF"
+    },
+    "BLEND2D_EXTERNAL_ASMJIT": {
+        "desc": "Enable support for external asmjit library (no support by upstream)",
+        "default": "OFF"
+    },
+    "BLEND2D_NO_FUTEX": {
+        "desc": "Disable 'blend2d' use of futexes (development)",
+        "default": "OFF"
+    },
+    "BLEND2D_NO_JIT": {
+        "desc": "Disable 'blend2d' JIT pipelines generation support (not recommended)",
+        "default": "OFF"
+    },
+    "BLEND2D_NO_JIT_LOGGING": {
+        "desc": "Disable 'blend2d' JIT pipelines logging support (deployment)",
+        "default": "OFF"
+    },
+    "BLEND2D_NO_NATVIS": {
+        "desc": "Disable 'blend2d' natvis support (development)",
+        "default": "OFF"
+    },
+    "BLEND2D_NO_STDCXX": {
+        "desc": "Disable 'blend2d' linking to a standard C++ library (deployment)",
+        "default": "OFF"
+    },
+    "BLEND2D_NO_TLS": {
+        "desc": "Disable 'blend2d' use of TLS (development)",
+        "default": "OFF"
+    },
+    "BLEND2D_TEST": {
+        "desc": "Build 'blend2d' tests and samples (development)",
+        "default": "OFF"
+    },
+    "CMAKE_ENABLE": {
+        "desc": "Enable automatic path configuration",
+        "default": "ON"
+    },
     "CREATE_ZIP": {
         "desc": "Create a ZIP package",
+        "default": "FALSE"
+    },
+    "DISABLE_DEPRECATED": {
+        "desc": "If set to true, it will disable deprecated functionality to prepare for the next generation of QGIS",
         "default": "FALSE"
     },
     "ENABLE_COVERAGE": {
@@ -56,6 +168,18 @@
         "desc": "Generate coverage docs (requires lcov)?",
         "default": "FALSE"
     },
+    "PDF4QT_INSTALL_DEPENDENCIES": {
+        "desc": "Install dependencies",
+        "default": "ON"
+    },
+    "PDF4QT_INSTALL_QT_DEPENDENCIES": {
+        "desc": "Install Qt dependencies",
+        "default": "ON"
+    },
+    "PDF4QT_INSTALL_TO_USR": {
+        "desc": "Install to usr directory",
+        "default": "ON"
+    },
     "PEDANTIC": {
         "desc": "Determines if we should compile in pedantic mode.",
         "default": "TRUE",
@@ -69,13 +193,17 @@
         "desc": "If set to TRUE install all required system libs in the output package",
         "default": "TRUE"
     },
+    "SERVER_SKIP_ECW": {
+        "desc": "Determines whether QGIS server should disable ECW (ECW in server apps requires a special license)",
+        "default": "FALSE"
+    },
     "SIP_GLOBAL_INSTALL": {
         "desc": "Install sip source files to system sip directory? (might need root)",
         "default": "FALSE"
     },
     "USE_CCACHE": {
         "desc": "Use ccache",
-        "default": "TRUE",
+        "default": "ON",
         "set": "FALSE"
     },
     "USE_OPENCL": {
@@ -173,6 +301,11 @@
         "desc": "Determines whether SAP HANA Spatial support should be built",
         "default": "FALSE"
     },
+    "WITH_INTERNAL_BLEND2D": {
+        "desc": "Determines whether the embedded PDF4Qt library should be build with internal BLEND2D",
+        "default": "FALSE",
+        "set": "TRUE"
+    },
     "WITH_INTERNAL_LAZPERF": {
         "desc": "Determines whether LazPerf should be built from internal copy (recommended)",
         "default": "TRUE"
@@ -221,7 +354,8 @@
     },
     "WITH_PDF4QT": {
         "desc": "Determines whether the embedded PDF4Qt library should be build for PDF and HTML to QPainter conversion",
-        "default": "FALSE"
+        "default": "FALSE",
+        "set": "TRUE"
     },
     "WITH_POSTGRESQL": {
         "desc": "Determines whether POSTGRESQL support should be built",
@@ -294,6 +428,11 @@
         "desc": "Stage-install core Python plugins to run from build directory? (utilities and console are always staged)",
         "default": "TRUE"
     },
+    "WITH_TBB": {
+        "desc": "Determines whether TBB support should be included",
+        "default": "FALSE",
+        "set": "TRUE"
+    },
     "WITH_TRACY": {
         "desc": "Determines whether Tracy profiler support should be included",
         "default": "FALSE"
@@ -301,5 +440,10 @@
     "WITH_VCPKG": {
         "desc": "Use the vcpkg submodule for dependency management.",
         "default": "FALSE"
+    },
+    "WITH_WAYLAND": {
+        "desc": "Determines whether Wayland support should be included",
+        "default": "TRUE",
+        "set": "FALSE"
     }
 }

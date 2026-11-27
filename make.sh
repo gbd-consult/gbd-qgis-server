@@ -5,17 +5,21 @@ shift
 VERSION=$1
 shift
 
+OPT_ARM=
+OPT_DEBUG=
 ARCH=amd64
-MODE=release
 
 for OPT in "$@"; do
     case $OPT in
-    -arm) ARCH=arm64 ;;
-    -debug) MODE=debug ;;
-    -latest|-keep) ;;
+    -arm) OPT_ARM=-arm ;;
+    -debug) OPT_DEBUG=-debug ;;
     *) echo "unknown option: $OPT"; exit 1 ;;
     esac
 done
+
+if [ -n "$OPT_ARM" ]; then
+    ARCH=arm64
+fi
 
 if [ -z "$CMD" ] || [ -z "$VERSION" ]; then
     echo "
@@ -26,8 +30,10 @@ if [ -z "$CMD" ] || [ -z "$VERSION" ]; then
         make.sh bash    <version> [-arm]                     = shell to a build container
         make.sh vars    <version> [-arm]                     = print cmake vars
         make.sh compile <version> [-arm] [-debug]            = build the QGIS package
-        make.sh image   <version> [-arm] [-debug] [-latest]  = build the docker image
-        make.sh test    <version> [-arm] [-debug] [-keep]    = test the docker image
+        make.sh image   <version> [-arm] [-debug]            = build the docker image
+        make.sh latest  <version> [-arm] [-debug]            = tag the image with the major version (e.g. "3.44")
+        make.sh test    <version> [-arm] [-debug]            = test the docker image
+        make.sh all     <version> [-arm]                     = clone, docker, compile and image (release and debug), test
 
     version
         QGIS version like 3.44.15
@@ -35,8 +41,6 @@ if [ -z "$CMD" ] || [ -z "$VERSION" ]; then
     options
         -arm        = build for arm64 (default amd64)
         -debug      = debug build (default release)
-        -latest     = tag the image with the major version (e.g. "3.44")
-        -keep       = keep the test container running
     "
     exit
 fi
@@ -49,10 +53,12 @@ case $VERSION in
 3.*)
     BUILD_DOCKERFILE=qgis3-qt5-build-deps.dockerfile
     CMAKE_VARS=cmake-vars-3.json
+    VARS_CMAKE_OPTS=""
     ;;
 *)
     BUILD_DOCKERFILE=qgis3-ubuntu-qt6-build-deps.dockerfile
     CMAKE_VARS=cmake-vars-4.json
+    VARS_CMAKE_OPTS="-DWITH_PDF4QT=YES -DWITH_TBB=YES -DWITH_INTERNAL_BLEND2D=YES"
     ;;
 esac
 
@@ -132,7 +138,7 @@ compile)
 vars-in-container)
     prepare_build_in_container
     cd /QGIS/_BUILD
-    CMAKE_OPTS="-DWITH_PDAL=NO -DWITH_SERVER=YES -DWITH_INTERNAL_SPATIALINDEX=YES"
+    CMAKE_OPTS="-DWITH_PDAL=NO -DWITH_SERVER=YES -DWITH_INTERNAL_SPATIALINDEX=YES $VARS_CMAKE_OPTS"
     RC=0
     cmake $CMAKE_OPTS -LH .. > /tmp/vars 2> /tmp/vars.err || RC=$?
     if [ $RC -ne 0 ]; then
@@ -145,7 +151,7 @@ vars-in-container)
     ;;
 
 compile-in-container)
-    if [ "$MODE" = release ]; then
+    if [ -z "$OPT_DEBUG" ]; then
         BUILD_TYPE=Release
         INSTALL_TARGET=install/strip
     else
@@ -163,14 +169,15 @@ compile-in-container)
         -C gbd_cache.cmake \
         -DCMAKE_BUILD_TYPE=$BUILD_TYPE \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld \
-        -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld \
-        -DCMAKE_MODULE_LINKER_FLAGS=-fuse-ld=lld \
+        -DUSE_ALTERNATE_LINKER=lld \
         ..
     ninja
 
     # install into the package dir
-    PACKAGE_DIR=/OUT/compiled-qgis-server-$VERSION-$ARCH-$MODE
+    PACKAGE_DIR=/OUT/compiled-qgis-server-$VERSION-$ARCH
+    if [ -n "$OPT_DEBUG" ]; then
+        PACKAGE_DIR=$PACKAGE_DIR-debug
+    fi
     rm -fr $PACKAGE_DIR
     DESTDIR=$PACKAGE_DIR ninja $INSTALL_TARGET
 
@@ -187,11 +194,25 @@ compile-in-container)
     ;;
 
 image)
-    exec python3 $BASE_DIR/docker/image-helper.py $VERSION "$@"
+    exec python3 $BASE_DIR/docker/image-helper.py build $VERSION $OPT_ARM $OPT_DEBUG
+    ;;
+
+latest)
+    exec python3 $BASE_DIR/docker/image-helper.py latest $VERSION $OPT_ARM $OPT_DEBUG
     ;;
 
 test)
-    exec python3 $BASE_DIR/test/test-helper.py $VERSION "$@"
+    exec python3 $BASE_DIR/test/test-helper.py $VERSION $OPT_ARM $OPT_DEBUG
+    ;;
+
+all)
+    $BASE_DIR/make.sh clone   $VERSION $OPT_ARM
+    $BASE_DIR/make.sh docker  $VERSION $OPT_ARM
+    $BASE_DIR/make.sh compile $VERSION $OPT_ARM
+    $BASE_DIR/make.sh compile $VERSION $OPT_ARM -debug
+    $BASE_DIR/make.sh image   $VERSION $OPT_ARM
+    $BASE_DIR/make.sh image   $VERSION $OPT_ARM -debug
+    $BASE_DIR/make.sh test    $VERSION $OPT_ARM
     ;;
 
 *)

@@ -1,12 +1,15 @@
 """Docker builder for QGIS images.
 
 
-image-helper.py <version> [options]
+image-helper.py <command> <version> [options]
+
+commands:
+    build     - build the image
+    latest    - tag the image with the major version (e.g. "3.44")
 
 options:
     -arm      - build for arm64 (default amd64)
     -debug    - build the debug image
-    -latest   - tag the image with the major version (e.g. "3.34")
 
 """
 
@@ -64,15 +67,17 @@ class Builder:
         self.alkisplugin_package = 'alkisplugin'
 
         # our compiled qgis package (see /make.sh compile-in-container)
-        self.qgis_package = f'compiled-qgis-server-{self.version}-{self.arch}-{self.mode}'
+        self.qgis_package = f'compiled-qgis-server-{self.version}-{self.arch}'
+        if self.mode == 'debug':
+            self.qgis_package += '-debug'
 
-    def main(self):
+    def build(self):
         self.prepare()
 
         run(f'cd {self.build_dir} && docker build --progress plain --pull --no-cache -f {self.dockerfile_name} -t {self.image_full_name} .')
 
-        if self.args.latest:
-            run(f'docker tag {self.image_full_name} {self.image_name}:{self.version_major}')
+    def latest(self):
+        run(f'docker tag {self.image_full_name} {self.image_name}:{self.version_major}')
 
     def prepare(self):
         os.chdir(self.build_dir)
@@ -166,11 +171,16 @@ def write_file(path, text):
 
 def main():
     p = argparse.ArgumentParser(prog='image-helper.py', description='Docker builder for QGIS images.')
+    p.add_argument('command', choices=['build', 'latest'], help='build the image, or tag it with the major version (e.g. "3.44")')
     p.add_argument('version', help='QGIS version like 3.44.15')
     p.add_argument('-arm', action='store_true', help='build for arm64 (default amd64)')
     p.add_argument('-debug', action='store_true', help='build the debug image')
-    p.add_argument('-latest', action='store_true', help='tag the image with the major version (e.g. "3.44")')
-    Builder(p.parse_args()).main()
+    args = p.parse_args()
+    b = Builder(args)
+    if args.command == 'build':
+        b.build()
+    else:
+        b.latest()
 
 
 if __name__ == '__main__':
