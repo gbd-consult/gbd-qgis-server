@@ -16,6 +16,7 @@ import time
 import urllib.parse
 
 HTTP_PROXY = os.getenv('HTTPS_PROXY') or os.getenv('HTTP_PROXY') or ''
+HTTP_PORT = os.getenv('HTTP_PORT', '80')
 QGIS_WORKERS = os.getenv('QGIS_WORKERS', '1')
 SVG_PATHS = os.getenv('SVG_PATHS', '')
 NO_PROXY = os.getenv('NO_PROXY') or os.getenv('no_proxy') or ''
@@ -260,7 +261,7 @@ def get_apache_conf(qgis_env, fcgid_opts):
         ServerName localhost
         DefaultRuntimeDir {RUN_DIR}/apache
         PidFile {RUN_DIR}/apache/apache.pid
-        Listen 80
+        Listen {HTTP_PORT}
 
         LoadModule mpm_event_module /usr/lib/apache2/modules/mod_mpm_event.so
         LoadModule authz_core_module /usr/lib/apache2/modules/mod_authz_core.so

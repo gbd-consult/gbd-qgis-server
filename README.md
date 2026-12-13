@@ -152,7 +152,7 @@ python3 profile/profile.py --image gbdconsult/gbd-qgis-server-amd64:3.44.15 [col
 ## Running the Image
 
 Internally, the image runs Apache with `mod_fcgid`, which starts QGIS server worker processes on demand. All requests
-are handled on port 80. Apache and QGIS log to the container's stdout and stderr.
+are handled on port 80, or the port set in `HTTP_PORT`. Apache and QGIS log to the container's stdout and stderr.
 
 No process runs as root. If the container is started as root (the default), the start script creates the user
 `GWS_UID:GWS_GID`, empties `/qgis` and `/vrun` and re-runs itself as that user. The container can also be started
@@ -166,6 +166,7 @@ The start script reads these variables:
 |----------------------------|--------------------------------------------------------------|---------|
 | GWS_UID                    | User ID to run the server (root start only)                  | 1000    |
 | GWS_GID                    | Group ID to run the server (root start only)                 | 1000    |
+| HTTP_PORT                  | Port Apache listens on (2)                                   | 80      |
 | HTTPS_PROXY, HTTP_PROXY    | Proxy URL, written to the QGIS proxy settings                |         |
 | NO_PROXY                   | Hosts to reach without the proxy, comma separated (1)        |         |
 | QGIS_WORKERS               | Maximum number of QGIS server processes                      | 1       |
@@ -175,6 +176,10 @@ The start script reads these variables:
 
 (1) QGIS matches these as URL prefixes (`http://<host>`, `https://<host>`), so domain suffixes like `.example.com`
 and IP ranges are not supported.
+
+(2) A non-root process cannot bind ports below 1024 with `--network host` or in Kubernetes without
+`NET_BIND_SERVICE`; use a higher port there, e.g. `HTTP_PORT=8081`, and set `server.qgis.port` in the GWS
+configuration accordingly.
 
 All container environment variables are also passed to QGIS, so QGIS server settings
 (https://docs.qgis.org/3.44/en/docs/server_manual/config.html#environment-variables) and library settings
