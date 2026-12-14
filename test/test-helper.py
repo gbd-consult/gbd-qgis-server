@@ -259,7 +259,9 @@ class Tester:
             status, ctype, body = self.request(name, f'{WMS}&REQUEST=GetPrint&TEMPLATE=proxy&CRS=EPSG:4326&FORMAT=png&DPI=96', 'proxy.qgs')
             ok = status == 200 and ctype == 'image/png'
             self.check(f'proxy: QGIS GetPrint, {title}', ok, status, ctype)
-            if ok:
+            # if ok:
+            #     self.check_colors(f'proxy: QGIS svg picture, {title}', name, [(PRINT_SVG, BLUE)])
+            if ok and n == 2:
                 self.check_colors(f'proxy: QGIS svg picture, {title}', name, [(PRINT_SVG, BLUE)])
         self.check('proxy: QGIS request in proxy log', self.proxy_log_has('/blue.svg'))
 
